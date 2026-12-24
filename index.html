@@ -36,7 +36,8 @@ textarea{min-height:120px;resize:vertical}
 .hero{display:block;width:100%;height:auto;margin-bottom:-14px}
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .mid svg{width:130px;height:130px}
-#card{width:100%;height:290px;border-radius:28px;background:var(--card);display:grid;place-content:center;gap:10px;padding:18px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#card{width:100%;height:290px;border-radius:28px;background:var(--card);display:grid;grid-template-columns:100%;align-content:center;gap:12px;padding:18px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tag{justify-self:stretch;background:var(--btn);color:var(--btni);border-radius:16px;padding:10px 14px;font:400 32px/1.1 "Lilita One",Nunito,system-ui,sans-serif}
 #card .big{font-size:clamp(28px,10vw,44px);overflow-wrap:anywhere}
 .big{font-size:34px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
@@ -206,8 +207,12 @@ app.addEventListener("focusout",e=>{const t=e.target;if(t.dataset.name!=null&&S.
 app.addEventListener("submit",e=>{e.preventDefault();const v=document.getElementById("guess").value.trim(),g=S.g;if(!v)return;if(same(v,g.w)&&norm(v)!==norm(g.x))finish("guess",(r,i)=>i===g.out?3:0);else{g.miss=v;draw()}});
 /* Carte secrète : visible seulement tant qu'on appuie */
 const show=()=>{const c=document.getElementById("card"),g=S.g;if(!c)return;const r=g.roles[g.i],esp=r==="esp";
- c.innerHTML=`<span>${esp?tr("Tu n'as pas de mot","You have no word"):r==="inf"&&S.tell?tr("Tu es infiltré, ton mot :","You are an infiltrator, your word:"):tr("Ton mot","Your word")}</span><span class="big"></span><span>${esp?(S.hint?tr("Catégorie : ","Category: ")+esc(cn(g.cat)):tr("Écoute bien et bluffe","Listen closely and bluff")):tr("Garde-le secret","Keep it secret")}</span>`;
- c.querySelector(".big").textContent=esp?tr("Espion","Spy"):r==="inf"?g.x:g.w;g.seen=true;document.getElementById("nx").disabled=false};
+ /* Même bandeau pour tous (forme et couleur) : de loin, rien ne trahit le rôle */
+ const tag=esp?tr("Espion","Spy"):S.tell?(r==="inf"?tr("Infiltré","Infiltrator"):tr("Civil","Civilian")):tr("Ton mot","Your word");
+ const note=esp?(S.hint?tr("Catégorie : ","Category: ")+cn(g.cat):tr("Écoute bien et bluffe","Listen closely and bluff")):S.tell&&r==="inf"?tr("Les civils ont un mot proche","The civilians have a similar word"):tr("Garde-le secret","Keep it secret");
+ c.innerHTML='<b class="tag"></b><span class="big"></span><span class="note"></span>';
+ c.querySelector(".tag").textContent=tag;c.querySelector(".note").textContent=note;
+ c.querySelector(".big").textContent=esp?tr("Aucun mot","No word"):r==="inf"?g.x:g.w;g.seen=true;document.getElementById("nx").disabled=false};
 const hide=()=>{const c=document.getElementById("card");if(c)c.innerHTML=HOLD()};
 app.addEventListener("pointerdown",e=>{if(e.target.closest("#card")){e.preventDefault();show()}});
 for(const v of["pointerup","pointercancel","blur"])addEventListener(v,hide);
