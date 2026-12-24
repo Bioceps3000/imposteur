@@ -158,7 +158,7 @@ const start=()=>{clamp();const n=S.players.length;let P=pool();
  else if(S.esp===n)trap="esp";else if(!(S.inf+S.esp))trap="civ";
  S.g={w:trap==="esp"?"":w,x,cat:o.c,roles,trap,canTrap:!!S.trap&&kinds.length>0,alive:Array(n).fill(true),i:0,seen:false,peek:false,round:1,first:0,out:null,miss:"",t:0,end:"",pts:Array(n).fill(0)};
  first();go("pass")};
-const first=()=>{const g=S.g,a=S.players.map((_,i)=>i).filter(i=>g.alive[i]),b=a.filter(i=>g.roles[i]!=="esp");g.first=pick(S.espFirst||!b.length?a:b)};
+const first=()=>{const g=S.g,a=S.players.map((_,i)=>i).filter(i=>g.alive[i]),b=a.filter(i=>g.roles[i]!=="esp");c=S.espFirst||!b.length?a:b,d=c.filter(i=>!S.players[i].f);g.first=pick(d.length?d:c);S.players.forEach((p,i)=>p.f=i===g.first)}; /* f : a commencé le tour précédent, donc pas deux fois de suite */
 const nextRound=()=>{S.g.round++;S.g.t=0;first();go("play")};
 const finish=(k,pts)=>{const g=S.g;g.end=k;S.players.forEach((p,i)=>{g.pts[i]=pts?pts(g.roles[i],i)||0:0;p.s+=g.pts[i]});go("end")};
 const V3={civ:1,inf:2,esp:3},impWin=k=>finish(k,(r,i)=>r!=="civ"&&S.g.alive[i]?V3[r]:0);
